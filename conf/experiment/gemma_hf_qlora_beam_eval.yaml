@@ -1,0 +1,17 @@
+defaults:
+  - /model: gemma_hf
+  - /runtime: transformers_mutable
+  - /proof_env: lean_dojo_replay
+  - /search: beam
+  - /adaptation: offline
+  - /logging: local_disabled
+  - /trajectory: default
+  - _self_
+
+project_name: atp
+run_name: gemma_hf_qlora_beam_eval
+dataset_dir: null
+dataset_build_id: null
+workspace_root: .
+split: test_hard
+theorem_limit: null

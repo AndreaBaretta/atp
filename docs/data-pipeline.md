@@ -397,13 +397,16 @@ Each derived build currently contains:
 
 ## Current Scope
 
-This repo currently implements only the data-preparation half of the system.
+This document covers the data-preparation half of the system only.
 
-Not implemented yet:
+The broader repo now also includes:
 
-- model training
-- retrieval training
-- proof search
-- inference-time RL
-- population of `attempts.parquet` with real trajectories
-- automatic stage-skip caching
+- pretraining and curriculum sampling
+- frozen proving with Beam and MCGS
+- theorem-local online RL with ephemeral LoRA updates
+- trajectory logging and export
+
+Those runtime pieces are documented separately in:
+
+- [docs/pretraining.md](/home/andrea/git/baker/atp/docs/pretraining.md:1)
+- [docs/inference.md](/home/andrea/git/baker/atp/docs/inference.md:1)

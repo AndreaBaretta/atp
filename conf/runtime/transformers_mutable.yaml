@@ -1,0 +1,6 @@
+type: transformers
+adapter_path: null
+max_new_tokens: 32
+top_k_actions: 4
+allow_mock: false
+mock_responses: []

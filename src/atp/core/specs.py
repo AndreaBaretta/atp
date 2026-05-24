@@ -137,11 +137,45 @@ class SearchConfig(BaseModel):
     puct_c: float = 1.5
     loop_penalty: float = 0.05
     invalid_action_penalty: float = 0.2
+    duplicate_state_pruning: bool = True
 
 
 class TrajectoryConfig(BaseModel):
     output_root: str = "runs/prove"
     save_jsonl_blobs: bool = True
+    export_root: str = "runs/trajectory_exports"
+
+
+class RuntimeConfig(BaseModel):
+    type: Literal["transformers", "vllm"] = "transformers"
+    adapter_path: str | None = None
+    max_new_tokens: int = 32
+    top_k_actions: int = 4
+    allow_mock: bool = False
+    mock_responses: list[str] = Field(default_factory=list)
+
+
+class ProofEnvConfig(BaseModel):
+    type: Literal["lean_dojo"] = "lean_dojo"
+    mode: Literal["dataset_replay", "native"] = "dataset_replay"
+    invalid_action_penalty: float = 0.2
+    step_reward: float = 0.1
+    terminal_reward: float = 1.0
+
+
+class AdaptationConfig(BaseModel):
+    enabled: bool = False
+    learning_rate: float = 1e-3
+    weight_decay: float = 0.0
+    update_every_n_expansions: int = 4
+    update_after_k_rollouts: int = 0
+    plateau_patience: int = 4
+    max_updates_per_theorem: int = 8
+    regularization_weight: float = 1e-4
+    lora_r: int = 8
+    lora_alpha: int = 16
+    lora_dropout: float = 0.05
+    target_modules: list[str] = Field(default_factory=lambda: ["c_attn", "c_proj"])
 
 
 class PretrainingExperimentConfig(BaseModel):
@@ -159,3 +193,20 @@ class PretrainingExperimentConfig(BaseModel):
 
     def resolved_output_root(self) -> Path:
         return Path(self.trainer.output_root)
+
+
+class InferenceExperimentConfig(BaseModel):
+    project_name: str = "atp"
+    run_name: str = "prove"
+    dataset_dir: str | None = None
+    dataset_build_id: str | None = None
+    workspace_root: str = "."
+    split: str = "test_hard"
+    theorem_limit: int | None = None
+    model: ModelSpec
+    runtime: RuntimeConfig = Field(default_factory=RuntimeConfig)
+    proof_env: ProofEnvConfig = Field(default_factory=ProofEnvConfig)
+    search: SearchConfig = Field(default_factory=SearchConfig)
+    adaptation: AdaptationConfig = Field(default_factory=AdaptationConfig)
+    logging: LoggingConfig = Field(default_factory=LoggingConfig)
+    trajectory: TrajectoryConfig = Field(default_factory=TrajectoryConfig)

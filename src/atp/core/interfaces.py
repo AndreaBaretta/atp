@@ -158,7 +158,13 @@ class ProofEnv(ABC):
 
 class SearchAlgorithm(ABC):
     @abstractmethod
-    def run(self, theorem_id: str, env: ProofEnv, runtime: InferenceRuntime | AdaptationSession) -> SearchResult:
+    def run(
+        self,
+        theorem_id: str,
+        env: ProofEnv,
+        runtime: InferenceRuntime | AdaptationSession,
+        event_callback: Any | None = None,
+    ) -> SearchResult:
         raise NotImplementedError
 
 

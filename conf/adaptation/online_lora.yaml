@@ -1,0 +1,14 @@
+enabled: true
+learning_rate: 0.001
+weight_decay: 0.0
+update_every_n_expansions: 4
+update_after_k_rollouts: 0
+plateau_patience: 4
+max_updates_per_theorem: 8
+regularization_weight: 0.0001
+lora_r: 8
+lora_alpha: 16
+lora_dropout: 0.05
+target_modules:
+  - c_attn
+  - c_proj

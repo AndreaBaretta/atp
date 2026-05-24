@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from atp.config import BuildConfig, build_config_from_mapping
-from atp.core.specs import PretrainingExperimentConfig
+from atp.core.specs import InferenceExperimentConfig, PretrainingExperimentConfig
 from atp.storage import CanonicalWriter
 
 
@@ -196,3 +196,92 @@ def tiny_pretrain_experiment(tmp_path: Path, tiny_dataset_dir: Path) -> Pretrain
             },
         }
     )
+
+
+@pytest.fixture
+def tiny_inference_experiment(tmp_path: Path, tiny_dataset_dir: Path) -> InferenceExperimentConfig:
+    return InferenceExperimentConfig.model_validate(
+        {
+            "project_name": "atp-test",
+            "run_name": "toy_beam_eval",
+            "dataset_dir": str(tiny_dataset_dir),
+            "workspace_root": ".",
+            "split": "train",
+            "theorem_limit": 1,
+            "model": {
+                "family": "toy",
+                "name_or_path": "toy-gpt2",
+                "max_length": 128,
+                "dtype": "float32",
+                "quantization": "none",
+                "mutable_adapters": True,
+                "local_files_only": True,
+            },
+            "runtime": {
+                "type": "transformers",
+                "allow_mock": True,
+                "mock_responses": ["intro h", "exact h"],
+                "max_new_tokens": 16,
+                "top_k_actions": 1,
+            },
+            "proof_env": {
+                "type": "lean_dojo",
+                "mode": "dataset_replay",
+                "invalid_action_penalty": 0.2,
+                "step_reward": 0.1,
+                "terminal_reward": 1.0,
+            },
+            "search": {
+                "type": "beam",
+                "beam_width": 2,
+                "max_depth": 4,
+                "max_expansions": 8,
+                "top_k_actions": 1,
+                "duplicate_state_pruning": True,
+            },
+            "adaptation": {
+                "enabled": False,
+                "update_every_n_expansions": 2,
+                "plateau_patience": 2,
+            },
+            "logging": {
+                "wandb_enabled": False,
+                "wandb_mode": "disabled",
+            },
+            "trajectory": {
+                "output_root": str(tmp_path / "runs" / "prove"),
+                "save_jsonl_blobs": True,
+                "export_root": str(tmp_path / "runs" / "trajectory_exports"),
+            },
+        }
+    )
+
+
+@pytest.fixture
+def tiny_mcgs_experiment(tiny_inference_experiment: InferenceExperimentConfig) -> InferenceExperimentConfig:
+    experiment = tiny_inference_experiment.model_copy(deep=True)
+    experiment.run_name = "toy_mcgs_eval"
+    experiment.search.type = "mcgs"
+    return experiment
+
+
+@pytest.fixture
+def tiny_online_rl_experiment(tiny_inference_experiment: InferenceExperimentConfig) -> InferenceExperimentConfig:
+    experiment = tiny_inference_experiment.model_copy(deep=True)
+    experiment.run_name = "toy_online_rl"
+    experiment.search.type = "mcgs"
+    experiment.adaptation.enabled = True
+    experiment.adaptation.update_every_n_expansions = 1
+    experiment.adaptation.max_updates_per_theorem = 4
+    experiment.adaptation.plateau_patience = 1
+    return experiment
+
+
+@pytest.fixture
+def tiny_vllm_experiment(tiny_inference_experiment: InferenceExperimentConfig) -> InferenceExperimentConfig:
+    experiment = tiny_inference_experiment.model_copy(deep=True)
+    experiment.run_name = "toy_vllm_eval"
+    experiment.runtime.type = "vllm"
+    experiment.runtime.allow_mock = True
+    experiment.runtime.mock_responses = ["intro h", "exact h"]
+    return experiment
