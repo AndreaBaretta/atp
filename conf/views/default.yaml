@@ -1,0 +1,16 @@
+output_root: runs/train
+dataset_dir: null
+dataset_build_id: null
+tasks:
+  - next_tactic
+  - proof_suffix
+  - theorem_to_proof
+  - nl_to_formal
+  - nl_formal_to_proof
+max_examples_per_task: null
+proof_suffix_prefix_fraction: 0.5
+split_aliases:
+  train: train
+  valid: valid_in_distribution
+  validation: valid_in_distribution
+  test: test_hard

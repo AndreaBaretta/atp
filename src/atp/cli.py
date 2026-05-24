@@ -15,10 +15,13 @@ from atp.pipeline import (
     stage_normalize,
     stage_split,
 )
+from atp.pretraining import eval_offline, load_pretraining_config, prepare_views, train_sft
 
 app = typer.Typer(help="ATP dataset preparation CLI.")
 dataset_app = typer.Typer(help="Dataset preparation stages.")
+train_app = typer.Typer(help="Training and curriculum commands.")
 app.add_typer(dataset_app, name="dataset")
+app.add_typer(train_app, name="train")
 
 
 def _load(config_name: str, conf_root: str) -> tuple[object, str]:
@@ -73,6 +76,28 @@ def dataset_build(config_name: str = "experiment/data_build_v1", conf_root: str 
     config, _ = _load(config_name, conf_root)
     result = stage_build(config, workspace_root)
     print(result)
+
+
+@train_app.command("prepare_views")
+def train_prepare_views(config_name: str = "experiment/gemma_hf_qlora_pretrain", conf_root: str = "conf") -> None:
+    experiment = load_pretraining_config(config_name=config_name, conf_root=conf_root)
+    view_dir, manifests = prepare_views(experiment)
+    print({"view_dir": str(view_dir), "views": manifests})
+
+
+@train_app.command("sft")
+def train_sft_command(config_name: str = "experiment/gemma_hf_qlora_pretrain", conf_root: str = "conf") -> None:
+    experiment = load_pretraining_config(config_name=config_name, conf_root=conf_root)
+    artifacts = train_sft(experiment)
+    print(artifacts.model_dump(mode="json"))
+
+
+@train_app.command("eval_offline")
+def train_eval_offline_command(config_name: str = "experiment/gemma_hf_qlora_pretrain", conf_root: str = "conf") -> None:
+    experiment = load_pretraining_config(config_name=config_name, conf_root=conf_root)
+    artifacts = train_sft(experiment)
+    summary = eval_offline(experiment, artifacts)
+    print(summary.model_dump(mode="json"))
 
 
 if __name__ == "__main__":

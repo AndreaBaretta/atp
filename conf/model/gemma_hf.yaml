@@ -1,0 +1,15 @@
+family: gemma
+name_or_path: google/gemma-2-2b
+tokenizer_name_or_path: google/gemma-2-2b
+pretrained_adapter_path: null
+max_length: 512
+dtype: bfloat16
+quantization: 4bit
+mutable_adapters: true
+local_files_only: false
+prompt_template:
+  include_nl_statement: true
+  include_formal_statement: true
+  include_local_context: true
+  include_retrieved_premises: true
+  include_proof_prefix: true

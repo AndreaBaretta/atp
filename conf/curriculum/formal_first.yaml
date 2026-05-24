@@ -1,0 +1,16 @@
+schedule: bucket_mixture
+seed: 7
+num_buckets: 3
+task_mix:
+  next_tactic: 0.45
+  proof_suffix: 0.25
+  theorem_to_proof: 0.15
+  nl_to_formal: 0.10
+  nl_formal_to_proof: 0.05
+bucket_weights:
+  easy: 0.5
+  medium: 0.3
+  hard: 0.2
+easy_fraction_start: 0.4
+easy_fraction_end: 1.0
+adaptive_from_eval_placeholder: true

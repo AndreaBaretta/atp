@@ -1,0 +1,15 @@
+family: toy
+name_or_path: toy-gpt2
+tokenizer_name_or_path: null
+pretrained_adapter_path: null
+max_length: 256
+dtype: float32
+quantization: none
+mutable_adapters: true
+local_files_only: true
+prompt_template:
+  include_nl_statement: true
+  include_formal_statement: true
+  include_local_context: true
+  include_retrieved_premises: true
+  include_proof_prefix: true

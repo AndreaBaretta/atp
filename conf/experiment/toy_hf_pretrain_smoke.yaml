@@ -1,0 +1,14 @@
+defaults:
+  - /model: toy_hf
+  - /trainer: hf_qlora
+  - /curriculum: formal_first
+  - /views: default
+  - /logging: local_disabled
+  - /eval: offline_default
+  - _self_
+
+project_name: atp
+run_name: toy_hf_pretrain_smoke
+dataset_dir: null
+dataset_build_id: null
+workspace_root: .

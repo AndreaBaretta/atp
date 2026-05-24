@@ -1,0 +1,21 @@
+type: hf_qlora
+output_root: runs/train
+run_name: pretrain
+adapter_method: qlora
+lora_r: 8
+lora_alpha: 16
+lora_dropout: 0.05
+target_modules:
+  - c_attn
+  - c_proj
+learning_rate: 0.0005
+weight_decay: 0.0
+batch_size: 2
+gradient_accumulation_steps: 1
+num_epochs: 1
+max_steps: null
+eval_every_steps: 10
+save_merged_model: true
+train_split: train
+valid_split: valid_in_distribution
+seed: 7

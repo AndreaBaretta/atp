@@ -1,0 +1,4 @@
+wandb_enabled: false
+wandb_project: atp
+wandb_mode: disabled
+console_metrics: true
