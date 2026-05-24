@@ -36,7 +36,9 @@ def build_runtime(experiment: InferenceExperimentConfig) -> InferenceRuntime:
 def build_search(experiment: InferenceExperimentConfig) -> SearchAlgorithm:
     if experiment.search.type == "beam":
         return BeamSearch(experiment.search)
-    return MonteCarloGraphSearch(experiment.search)
+    if experiment.search.type == "mcgs":
+        return MonteCarloGraphSearch(experiment.search)
+    raise TypeError("TTT-Discover search is orchestrated through the online RL loop, not the frozen proving path.")
 
 
 def _write_run_summary(output_root: Path, payload: dict) -> Path:

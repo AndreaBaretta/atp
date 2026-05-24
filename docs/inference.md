@@ -113,27 +113,65 @@ Neural Theorem Proving via Proof Progress Prediction*.
 The theorem-local adaptation session is implemented in
 [src/atp/rl/online.py](/home/andrea/git/baker/atp/src/atp/rl/online.py:1).
 
-The current algorithm is intentionally small and bounded:
+The current implementation now separates **search** from **online loss**.
+
+Search is selected with `search.type`:
+
+- `beam`
+- `mcgs`
+- `ttt_discover`
+
+Online loss is selected independently with `adaptation.loss_type`:
+
+- `reinforce`
+- `entropic`
+
+That means the entropic loss can be paired with `mcgs`, and the
+TTT-Discover-style archive reuse search can be swapped in or out without
+changing the update rule.
+
+### TTT-Discover-style Search
+
+The archive reuse helper is in
+[src/atp/search/ttt_discover.py](/home/andrea/git/baker/atp/src/atp/search/ttt_discover.py:1)
+and uses the reusable archive in
+[src/atp/search/archive.py](/home/andrea/git/baker/atp/src/atp/search/archive.py:1).
+
+This path is inspired by *Learning to Discover at Test Time*. In particular,
+the current implementation follows the paper’s high-level split between:
+
+- a reusable archive of previously discovered states
+- a PUCT-style start-state selector over that archive
+- an entropic update that favors the highest-reward rollouts in a batch
+
+This is a repo-local approximation of the paper’s method rather than an exact
+reproduction of the full training stack.
+
+### Losses
+
+The theorem-local loss layer is intentionally small and bounded:
 
 - one fresh adaptation session per theorem
 - a temporary LoRA adapter is loaded or initialized
 - only theorem-local trajectories are used
-- updates are REINFORCE-style policy-gradient steps over prompt/completion
-  batches with scalar rewards
+- updates can use either:
+  - REINFORCE-style policy-gradient weighting
+  - an entropic batch objective that favors the batch’s best rollouts
 - trainable weights are reset after each theorem
 
-Supported update triggers:
+For the entropic path, the implementation uses:
 
-- every `N` expansions
-- every `K` completed rollouts
-- plateau updates after too many non-improving expansions
-- final flush at theorem end
+- adaptive inverse-temperature selection from a KL budget
+- leave-one-out entropic advantages over a rollout batch
+- theorem-local LoRA updates using those advantages
 
 Regularization is applied as a simple norm penalty on trainable adapter
 parameters. This keeps the theorem-local updates stable and ephemeral.
 
-This is deliberately lighter than PPO/GRPO. The goal is to have a modular,
-testable online adaptation loop before introducing larger RL infrastructure.
+This design is informed by *Learning to Discover at Test Time*, whose core
+ideas are an entropic objective and PUCT-style state reuse. The current
+implementation keeps those ideas modular and swappable rather than baking them
+into a single monolithic proving loop.
 
 ## Trajectory Logging
 
@@ -221,6 +259,8 @@ The implemented tests cover:
 - beam search solving and duplicate pruning
 - MCGS node merging and solve behavior
 - theorem-local online update counting and reset
+- entropic loss behavior and archive reuse selection
+- `mcgs + entropic` and `ttt_discover + entropic` smoke coverage
 - trajectory parquet outputs and export to supervised examples
 - end-to-end proving and online-RL smoke runs on fixture data
 
@@ -228,7 +268,8 @@ The implemented tests cover:
 
 - native LeanDojo-v2 interactive proving is not implemented yet
 - `vllm` scoring is not implemented beyond mock-mode coverage
-- online RL is theorem-local REINFORCE, not PPO/GRPO
+- online RL remains single-theorem and lightweight; it is not a full PPO/GRPO
+  system
 - distributed rollouts are not part of v1
 
 Those limits are intentional. The current code prioritizes modularity, stable

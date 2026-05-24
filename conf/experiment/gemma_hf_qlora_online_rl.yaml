@@ -2,7 +2,7 @@ defaults:
   - /model: gemma_hf
   - /runtime: transformers_mutable
   - /proof_env: lean_dojo_replay
-  - /search: mcgs
+  - /search: ttt_discover
   - /adaptation: online_lora
   - /logging: local_disabled
   - /trajectory: default

@@ -1,4 +1,6 @@
 enabled: false
+algorithm: policy_gradient_lora
+loss_type: reinforce
 learning_rate: 0.001
 weight_decay: 0.0
 update_every_n_expansions: 4
@@ -6,6 +8,12 @@ update_after_k_rollouts: 0
 plateau_patience: 4
 max_updates_per_theorem: 8
 regularization_weight: 0.0001
+rollouts_per_step: 4
+archive_capacity: 128
+archive_children_per_expansion: 2
+reuse_exploration_c: 1.0
+entropic_kl_budget: 0.69314718056
+entropic_epsilon: 0.000001
 lora_r: 8
 lora_alpha: 16
 lora_dropout: 0.05

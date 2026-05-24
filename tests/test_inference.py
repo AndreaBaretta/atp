@@ -11,6 +11,7 @@ from atp.core.specs import ModelSpec, ProofEnvConfig, RuntimeConfig, SearchConfi
 from atp.prove.dataset_env import DatasetReplayProofEnv
 from atp.prove.orchestrator import load_inference_config, run_experiment, run_proving
 from atp.rl.online import PolicyGradientLoRASession, run_online_rl
+from atp.search.archive import ArchiveEntry, TTTDiscoverArchive
 from atp.runtime.transformers_runtime import TransformersInferenceRuntime
 from atp.runtime.vllm_runtime import VllmInferenceRuntime
 from atp.search.beam import BeamSearch
@@ -47,6 +48,9 @@ def test_hydra_inference_config_loads_reference_experiment() -> None:
     experiment = load_inference_config("experiment/gemma_hf_qlora_beam_eval", conf_root="conf")
     assert experiment.runtime.type == "transformers"
     assert experiment.search.type == "beam"
+    online_experiment = load_inference_config("experiment/gemma_hf_qlora_online_rl", conf_root="conf")
+    assert online_experiment.search.type == "ttt_discover"
+    assert online_experiment.adaptation.loss_type == "entropic"
 
 
 def test_policy_gradient_session_reset_rewinds_mock_cursor_and_updates(tiny_online_rl_experiment) -> None:
@@ -78,6 +82,24 @@ def test_mcgs_merges_duplicate_states() -> None:
     result = search.run("merge", MergeEnv(), runtime)
     assert result.unique_states <= 3
     assert result.expansions <= 6
+
+
+def test_entropic_update_favors_best_rollout(tiny_online_rl_experiment) -> None:
+    session = PolicyGradientLoRASession(tiny_online_rl_experiment)
+    payload = session.compute_entropic_update([0.1, 0.4, 1.0])
+    advantages = payload["advantages"]
+    assert payload["beta"] >= 0.0
+    assert len(advantages) == 3
+    assert advantages[2] == max(advantages)
+
+
+def test_ttt_discover_archive_prefers_promising_states(tiny_online_rl_experiment) -> None:
+    archive = TTTDiscoverArchive(tiny_online_rl_experiment.adaptation)
+    root = archive.seed("root", object(), reward=0.0)
+    child = ArchiveEntry(state_hash="child", session=object(), reward=0.8, parent_hash="root", depth=1)
+    archive.observe_expansion(root.state_hash, [child])
+    selected = archive.select_start_state()
+    assert selected.state_hash == "child"
 
 
 def test_vllm_runtime_is_frozen_only() -> None:
@@ -129,5 +151,17 @@ def test_online_rl_smoke_and_experiment_export(tiny_online_rl_experiment) -> Non
     assert Path(summary["output_dir"], "online_updates.parquet").exists()
     updates = pd.read_parquet(Path(summary["output_dir"]) / "online_updates.parquet")
     assert not updates.empty
+    assert summary["search_algo"] == "mcgs"
+    assert summary["loss_type"] == "entropic"
     experiment_summary = run_experiment(tiny_online_rl_experiment)
     assert Path(experiment_summary["export_path"]).exists()
+
+
+@pytest.mark.integration
+def test_ttt_discover_search_is_swappable_with_entropic_loss(tiny_ttt_discover_experiment) -> None:
+    summary = run_online_rl(tiny_ttt_discover_experiment)
+    assert summary["search_algo"] == "ttt_discover"
+    assert summary["loss_type"] == "entropic"
+    assert summary["solve_rate"] == 1.0
+    updates = pd.read_parquet(Path(summary["output_dir"]) / "online_updates.parquet")
+    assert any("ttt_discover_entropic" in str(trigger) for trigger in updates["trigger"].tolist())

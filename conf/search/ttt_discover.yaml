@@ -1,0 +1,9 @@
+type: ttt_discover
+beam_width: 4
+max_depth: 16
+max_expansions: 64
+top_k_actions: 4
+puct_c: 1.5
+loop_penalty: 0.05
+invalid_action_penalty: 0.2
+duplicate_state_pruning: true

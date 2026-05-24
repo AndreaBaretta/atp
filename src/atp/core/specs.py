@@ -129,7 +129,7 @@ class EvaluationConfig(BaseModel):
 
 
 class SearchConfig(BaseModel):
-    type: Literal["beam", "mcgs"] = "beam"
+    type: Literal["beam", "mcgs", "ttt_discover"] = "beam"
     beam_width: int = 4
     max_depth: int = 16
     max_expansions: int = 64
@@ -165,6 +165,8 @@ class ProofEnvConfig(BaseModel):
 
 class AdaptationConfig(BaseModel):
     enabled: bool = False
+    algorithm: Literal["policy_gradient_lora"] = "policy_gradient_lora"
+    loss_type: Literal["reinforce", "entropic"] = "entropic"
     learning_rate: float = 1e-3
     weight_decay: float = 0.0
     update_every_n_expansions: int = 4
@@ -172,6 +174,12 @@ class AdaptationConfig(BaseModel):
     plateau_patience: int = 4
     max_updates_per_theorem: int = 8
     regularization_weight: float = 1e-4
+    rollouts_per_step: int = 4
+    archive_capacity: int = 128
+    archive_children_per_expansion: int = 2
+    reuse_exploration_c: float = 1.0
+    entropic_kl_budget: float = 0.69314718056
+    entropic_epsilon: float = 1e-6
     lora_r: int = 8
     lora_alpha: int = 16
     lora_dropout: float = 0.05

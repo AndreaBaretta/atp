@@ -241,6 +241,8 @@ def tiny_inference_experiment(tmp_path: Path, tiny_dataset_dir: Path) -> Inferen
             },
             "adaptation": {
                 "enabled": False,
+                "algorithm": "policy_gradient_lora",
+                "loss_type": "reinforce",
                 "update_every_n_expansions": 2,
                 "plateau_patience": 2,
             },
@@ -271,9 +273,23 @@ def tiny_online_rl_experiment(tiny_inference_experiment: InferenceExperimentConf
     experiment.run_name = "toy_online_rl"
     experiment.search.type = "mcgs"
     experiment.adaptation.enabled = True
+    experiment.adaptation.loss_type = "entropic"
     experiment.adaptation.update_every_n_expansions = 1
     experiment.adaptation.max_updates_per_theorem = 4
     experiment.adaptation.plateau_patience = 1
+    return experiment
+
+
+@pytest.fixture
+def tiny_ttt_discover_experiment(tiny_inference_experiment: InferenceExperimentConfig) -> InferenceExperimentConfig:
+    experiment = tiny_inference_experiment.model_copy(deep=True)
+    experiment.run_name = "toy_ttt_discover"
+    experiment.search.type = "ttt_discover"
+    experiment.runtime.mock_responses = ["intro h", "bad tactic", "exact h", "bad tactic"]
+    experiment.adaptation.enabled = True
+    experiment.adaptation.loss_type = "entropic"
+    experiment.adaptation.rollouts_per_step = 2
+    experiment.adaptation.max_updates_per_theorem = 3
     return experiment
 
 
