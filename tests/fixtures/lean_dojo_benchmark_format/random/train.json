@@ -1,0 +1,22 @@
+[
+  {
+    "url": "https://github.com/leanprover-community/mathlib",
+    "commit": "fixture-commit",
+    "file_path": "Mathlib/Logic/Basic.lean",
+    "full_name": "Mathlib.Logic.Basic.logic_id",
+    "traced_tactics": [
+      {
+        "tactic": "intro h",
+        "annotated_tactic": ["intro h", []],
+        "state_before": "P ⊢ P",
+        "state_after": "⊢ P"
+      },
+      {
+        "tactic": "exact h",
+        "annotated_tactic": ["exact h", []],
+        "state_before": "⊢ P",
+        "state_after": "no goals"
+      }
+    ]
+  }
+]

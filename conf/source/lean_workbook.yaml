@@ -1,0 +1,12 @@
+name: lean_workbook
+type: lean_workbook
+enabled: true
+requires_replay: false
+dataset_name: internlm/Lean-Workbook
+dataset_config_name: null
+revision: main
+source_splits:
+  - train
+local_fixture_path: null
+data_files: null
+use_local_files_only: false

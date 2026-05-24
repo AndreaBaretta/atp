@@ -1,0 +1,16 @@
+name: lean_dojo_mathlib
+type: lean_dojo_v2
+enabled: true
+requires_replay: false
+extraction_mode: dual
+repo: leanprover-community/mathlib4
+repo_commit: demo-mathlib-commit
+lean_version: v4.12.0
+mathlib_commit: demo-mathlib-commit
+benchmark_split: random
+artifact_path: null
+artifact_urls: []
+local_fixture_path: null
+local_repo_path: null
+trace_callable: null
+replay_callable: null

@@ -1,0 +1,3 @@
+{"theorem_id":"lean:fixture-commit:Mathlib/Logic/Basic.lean:logic_id","step_idx":0,"goal_before":"P ⊢ P","local_context_before":["h : P"],"tactic":"intro h","goal_after":"⊢ P","used_premises":[],"retrieved_premises":["logic_id"],"is_success":true}
+{"theorem_id":"lean:fixture-commit:Mathlib/Logic/Basic.lean:logic_id","step_idx":1,"goal_before":"⊢ P","local_context_before":["h : P"],"tactic":"exact h","goal_after":"","used_premises":[],"retrieved_premises":["logic_id"],"is_success":true}
+{"theorem_id":"lean:fixture-commit:Mathlib/Algebra/Group.lean:mul_one","step_idx":0,"goal_before":"⊢ a * 1 = a","local_context_before":["a : Nat"],"tactic":"simpa","goal_after":"","used_premises":["Nat.mul_one"],"retrieved_premises":["Nat.mul_one","mul_assoc"],"is_success":true}

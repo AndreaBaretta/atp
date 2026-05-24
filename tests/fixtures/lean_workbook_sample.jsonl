@@ -1,0 +1,3 @@
+{"id":"wb1","source_split":"train","informal_statement":"For all natural numbers n, n = n.","formal_statement":"theorem wb1 (n : Nat) : n = n := by rfl","formal_proof":"by rfl","tags":["logic","nat"]}
+{"id":"wb2","source_split":"validation","informal_statement":"If a real number equals itself, then it equals itself.","formal_statement":"theorem wb2 (x : Real) : x = x := by rfl","formal_proof":"by rfl","tags":["logic"]}
+{"id":"wb2","source_split":"validation","informal_statement":"If a real number equals itself, then it equals itself.","formal_statement":" theorem   wb2 (x : Real) : x = x := by   rfl ","formal_proof":"by rfl","tags":["logic"]}

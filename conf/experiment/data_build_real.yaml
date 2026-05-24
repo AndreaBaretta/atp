@@ -1,0 +1,60 @@
+project_name: atp
+runtime:
+  conf_root: conf
+storage:
+  raw_root: data/raw
+  normalized_root: data/normalized
+  derived_root: data/derived
+clean:
+  drop_missing_required: true
+  collapse_whitespace: true
+split:
+  train_fraction: 0.8
+  valid_fraction: 0.1
+  test_fraction: 0.1
+  preserve_source_splits: true
+annotate:
+  weights:
+    proof_length: 0.30
+    premise_dependency: 0.20
+    tactic_rarity: 0.15
+    goal_context_complexity: 0.15
+    statement_proof_length: 0.10
+    nl_formal_gap: 0.10
+  domain_rules:
+    algebra: ["ring", "group", "algebra", "monoid"]
+    analysis: ["topology", "measure", "continuous", "limit"]
+    geometry: ["angle", "triangle", "convex"]
+    logic: ["forall", "exists", "iff", "imp"]
+    number_theory: ["nat", "int", "prime", "gcd"]
+    inequalities: ["linarith", "nlinarith", "positivity", "am_gm"]
+sources:
+  - name: lean_dojo_mathlib
+    type: lean_dojo_v2
+    enabled: true
+    requires_replay: false
+    extraction_mode: prebuilt
+    repo: https://github.com/leanprover-community/mathlib
+    repo_commit: 19c869efa56bbb8b500f2724c0b77261edbfa28c
+    lean_version: Lean4
+    mathlib_commit: 19c869efa56bbb8b500f2724c0b77261edbfa28c
+    benchmark_split: random
+    artifact_path: null
+    artifact_urls:
+      - https://zenodo.org/records/10114185/files/leandojo_benchmark_4_v5.tar.gz?download=1
+    local_fixture_path: null
+    local_repo_path: null
+    trace_callable: null
+    replay_callable: null
+  - name: lean_workbook
+    type: lean_workbook
+    enabled: true
+    requires_replay: false
+    dataset_name: internlm/Lean-Workbook
+    dataset_config_name: null
+    revision: main
+    source_splits:
+      - train
+    local_fixture_path: null
+    data_files: null
+    use_local_files_only: false

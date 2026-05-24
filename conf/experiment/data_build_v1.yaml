@@ -1,0 +1,59 @@
+project_name: atp
+runtime:
+  conf_root: conf
+storage:
+  raw_root: data/raw
+  normalized_root: data/normalized
+  derived_root: data/derived
+clean:
+  drop_missing_required: true
+  collapse_whitespace: true
+split:
+  train_fraction: 0.8
+  valid_fraction: 0.1
+  test_fraction: 0.1
+  preserve_source_splits: true
+annotate:
+  weights:
+    proof_length: 0.30
+    premise_dependency: 0.20
+    tactic_rarity: 0.15
+    goal_context_complexity: 0.15
+    statement_proof_length: 0.10
+    nl_formal_gap: 0.10
+  domain_rules:
+    algebra: ["ring", "group", "algebra", "monoid"]
+    analysis: ["topology", "measure", "continuous", "limit"]
+    geometry: ["angle", "triangle", "convex"]
+    logic: ["forall", "exists", "iff", "imp"]
+    number_theory: ["nat", "int", "prime", "gcd"]
+    inequalities: ["linarith", "nlinarith", "positivity", "am_gm"]
+sources:
+  - name: lean_dojo_mathlib
+    type: lean_dojo_v2
+    enabled: true
+    requires_replay: false
+    extraction_mode: dual
+    repo: leanprover-community/mathlib4
+    repo_commit: demo-mathlib-commit
+    lean_version: v4.12.0
+    mathlib_commit: demo-mathlib-commit
+    benchmark_split: random
+    artifact_path: null
+    artifact_urls: []
+    local_fixture_path: null
+    local_repo_path: null
+    trace_callable: null
+    replay_callable: null
+  - name: lean_workbook
+    type: lean_workbook
+    enabled: true
+    requires_replay: false
+    dataset_name: internlm/Lean-Workbook
+    dataset_config_name: null
+    revision: main
+    source_splits:
+      - train
+    local_fixture_path: null
+    data_files: null
+    use_local_files_only: false

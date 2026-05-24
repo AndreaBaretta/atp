@@ -1,0 +1,14 @@
+weights:
+  proof_length: 0.30
+  premise_dependency: 0.20
+  tactic_rarity: 0.15
+  goal_context_complexity: 0.15
+  statement_proof_length: 0.10
+  nl_formal_gap: 0.10
+domain_rules:
+  algebra: ["ring", "group", "algebra", "monoid"]
+  analysis: ["topology", "measure", "continuous", "limit"]
+  geometry: ["angle", "triangle", "convex"]
+  logic: ["forall", "exists", "iff", "imp"]
+  number_theory: ["nat", "int", "prime", "gcd"]
+  inequalities: ["linarith", "nlinarith", "positivity", "am_gm"]

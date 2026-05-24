@@ -1,0 +1,4 @@
+train_fraction: 0.8
+valid_fraction: 0.1
+test_fraction: 0.1
+preserve_source_splits: true

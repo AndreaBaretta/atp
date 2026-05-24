@@ -1,0 +1,8 @@
+.mamba/
+.pytest_cache/
+.venv/
+data/
+notebook_runs/
+__pycache__/
+**.egg-info/
+uv.lock
